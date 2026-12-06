@@ -1,5 +1,13 @@
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const SERVER_API_URL = (
+  process.env.BACKEND_API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  ""
+).replace(/\/+$/, "");
+
+function getApiBaseUrl(): string {
+  return typeof window === "undefined" ? SERVER_API_URL : "/api/backend";
+}
 
 function formatValidationDetails(data: Record<string, unknown>): string {
   const candidate =
@@ -53,7 +61,7 @@ export const api = async <T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> => {
-  const response = await fetch(`${API_URL}${endpoint}`, {
+  const response = await fetch(`${getApiBaseUrl()}${endpoint}`, {
     ...options,
     credentials: "include",
     headers: {
@@ -62,7 +70,15 @@ export const api = async <T>(
     },
   });
 
-  const data = await response.json();
+  const text = await response.text();
+  let data: Record<string, unknown> = {};
+  if (text) {
+    try {
+      data = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      data = { message: text };
+    }
+  }
 
   if (!response.ok) {
     const baseMessage =

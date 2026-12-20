@@ -188,7 +188,7 @@ function JobsPageContent() {
                     setPage(1);
                   }}
                   placeholder="e.g. Frontend Developer"
-                  className="w-full py-3 text-sm outline-none"
+                  className="w-full bg-transparent py-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none"
                 />
               </div>
             </div>
@@ -207,7 +207,7 @@ function JobsPageContent() {
                     setPage(1);
                   }}
                   placeholder="e.g. Dhaka"
-                  className="w-full py-3 text-sm outline-none"
+                  className="w-full bg-transparent py-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none"
                 />
               </div>
             </div>
@@ -223,7 +223,7 @@ function JobsPageContent() {
                   setCategoryId(e.target.value);
                   setPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="">All Categories</option>
                 {categories.map((category) => (
@@ -245,7 +245,7 @@ function JobsPageContent() {
                   setJobType(e.target.value);
                   setPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="">All Job Types</option>
                 <option value="full-time">Full-time</option>
@@ -270,7 +270,7 @@ function JobsPageContent() {
                   setMinSalary(e.target.value);
                   setPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
             </div>
 
@@ -288,7 +288,7 @@ function JobsPageContent() {
                   setMaxSalary(e.target.value);
                   setPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
             </div>
           </div>
@@ -305,7 +305,7 @@ function JobsPageContent() {
                   setSortBy(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
               >
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>

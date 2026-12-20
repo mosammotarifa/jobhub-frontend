@@ -43,9 +43,9 @@ const statItems = [
     href: "/dashboard/employer/applications",
   },
   {
-    title: "Shortlisted",
-    key: "shortlisted",
-    description: "Potential candidates",
+    title: "Reviewing",
+    key: "reviewing",
+    description: "Candidates under review",
     icon: CheckCircle2,
     color: "bg-emerald-50 text-emerald-600",
     href: "/dashboard/employer/applications",
@@ -75,7 +75,7 @@ export default function EmployerDashboard() {
     activeJobs: 0,
     totalApplications: 0,
     pendingReviews: 0,
-    shortlisted: 0,
+    reviewing: 0,
   });
 
   const [isLoading, setIsLoading] = useState(true);
@@ -105,7 +105,7 @@ export default function EmployerDashboard() {
           pendingReviews: applications.filter(
             (application) => application.status === "pending",
           ).length,
-          shortlisted: applications.filter(
+          reviewing: applications.filter(
             (application) =>
               application.status === "reviewing" ||
               application.status === "shortlisted",

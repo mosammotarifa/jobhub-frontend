@@ -20,6 +20,7 @@ export interface CreateCompanyData {
   website: string;
   location: string;
   logo: string;
+  coverImage?: string;
 }
 
 export const createCompany = (data: CreateCompanyData) => {

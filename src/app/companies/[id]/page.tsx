@@ -18,6 +18,7 @@ import { getJobs } from "@/lib/job.service";
 import type { Company } from "@/types/company.types";
 import type { Job } from "@/types/job.types";
 import CompanyLogo from "@/components/shared/CompanyLogo";
+import CompanyCover from "@/components/shared/CompanyCover";
 import RequireRole from "@/components/auth/RequireRole";
 import { DetailPageSkeleton } from "@/components/skeletons/PageSkeletons";
 
@@ -132,10 +133,7 @@ export default function CompanyDetailsPage() {
 
         {/* Company Header Banner */}
         <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <div className="relative h-44 overflow-hidden bg-gradient-to-r from-slate-900 via-blue-900 to-sky-600 sm:h-56">
-            <div className="pointer-events-none absolute -right-12 -top-20 size-72 rounded-full border-[32px] border-white/10" />
-            <div className="pointer-events-none absolute -bottom-24 right-1/4 size-56 rounded-full bg-sky-300/15 blur-3xl" />
-          </div>
+          <CompanyCover src={company.coverImage} name={company.name} />
 
           <div className="px-6 pb-8 sm:px-10">
             <div className="-mt-14 flex flex-col justify-between gap-6 sm:-mt-16 lg:flex-row lg:items-end">

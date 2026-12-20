@@ -9,8 +9,31 @@ export const db = client.db("jobhub");
 
 const ALLOWED_SIGNUP_ROLES = new Set(["jobseeker", "employer"]);
 
+const baseURL = (
+  process.env.BETTER_AUTH_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "")
+).replace(/\/+$/, "");
+
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      baseURL,
+      process.env.NEXT_PUBLIC_BETTER_AUTH_URL?.replace(/\/+$/, ""),
+      process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+      process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : undefined,
+    ].filter((origin): origin is string => Boolean(origin)),
+  ),
+);
+
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: baseURL || undefined,
+  trustedOrigins,
 
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
@@ -68,13 +91,13 @@ export const auth = betterAuth({
     github: {
       clientId: process.env.GITHUB_CLIENT_ID as string,
       clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
-      redirectURI: `${process.env.BETTER_AUTH_URL}/api/auth/callback/github`,
+      redirectURI: `${baseURL}/api/auth/callback/github`,
     },
 
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-      redirectURI: `${process.env.BETTER_AUTH_URL}/api/auth/callback/google`,
+      redirectURI: `${baseURL}/api/auth/callback/google`,
     },
   },
 

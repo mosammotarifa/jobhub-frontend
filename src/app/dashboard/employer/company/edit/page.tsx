@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Building2 } from "lucide-react";
 import { getMyCompany, updateCompany } from "@/lib/company.service";
 import type { Company } from "@/types/company.types";
+import CompanyCover from "@/components/shared/CompanyCover";
 import { FormPageSkeleton } from "@/components/skeletons/PageSkeletons";
 
 interface CompanyFormData {
@@ -16,6 +17,7 @@ interface CompanyFormData {
   location: string;
   website: string;
   logo: string;
+  coverImage: string;
 }
 
 export default function EditCompanyPage() {
@@ -29,6 +31,7 @@ export default function EditCompanyPage() {
     location: "",
     website: "",
     logo: "",
+    coverImage: "",
   });
 
   const [loading, setLoading] = useState(true);
@@ -50,6 +53,7 @@ export default function EditCompanyPage() {
           location: data.location,
           website: data.website || "",
           logo: data.logo || "",
+          coverImage: data.coverImage || "",
         });
       } catch (error) {
         setError(
@@ -80,7 +84,20 @@ export default function EditCompanyPage() {
       setError("");
       setSuccess("");
 
-      await updateCompany(company._id, formData);
+      const trimmedCover = formData.coverImage.trim();
+      const payload = {
+        name: formData.name,
+        description: formData.description,
+        industry: formData.industry,
+        location: formData.location,
+        website: formData.website,
+        logo: formData.logo,
+        ...(trimmedCover || company.coverImage
+          ? { coverImage: trimmedCover }
+          : {}),
+      };
+
+      await updateCompany(company._id, payload);
 
       setSuccess("Company profile updated successfully!");
 
@@ -211,6 +228,32 @@ export default function EditCompanyPage() {
               placeholder="https://example.com/logo.png"
               className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-slate-700">
+              Company Cover Image URL
+              <span className="ml-1 font-normal text-slate-400">
+                (Optional)
+              </span>
+            </label>
+            <input
+              type="url"
+              name="coverImage"
+              value={formData.coverImage}
+              onChange={handleChange}
+              placeholder="https://example.com/cover.jpg"
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+            {formData.coverImage.trim() && (
+              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200">
+                <CompanyCover
+                  src={formData.coverImage}
+                  name={formData.name || "Company"}
+                  heightClass="h-32 sm:h-40"
+                />
+              </div>
+            )}
           </div>
 
           {error && (

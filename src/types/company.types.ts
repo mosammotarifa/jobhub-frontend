@@ -8,6 +8,7 @@ export interface Company {
   website: string;
   location: string;
   logo: string;
+  coverImage?: string;
 }
 
 export interface CompaniesResponse {

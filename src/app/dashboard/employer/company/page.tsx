@@ -22,6 +22,7 @@ import { getEmployerJobs } from "@/lib/job.service";
 import type { Company } from "@/types/company.types";
 import type { Job } from "@/types/job.types";
 import CompanyLogo from "@/components/shared/CompanyLogo";
+import CompanyCover from "@/components/shared/CompanyCover";
 import ConfirmDeleteModal from "@/components/shared/ConfirmDeleteModal";
 import { DetailPageSkeleton } from "@/components/skeletons/PageSkeletons";
 
@@ -166,10 +167,8 @@ export default function MyCompanyPage() {
 
       {/* Main Company Profile Card */}
       <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        {/* Gradient Cover */}
-        <div className="relative h-44 overflow-hidden bg-gradient-to-r from-slate-900 via-blue-900 to-sky-600 sm:h-56">
-          <div className="pointer-events-none absolute -right-12 -top-24 size-72 rounded-full border-[32px] border-white/10" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 size-64 rounded-full bg-sky-300/15 blur-3xl" />
+        {/* Cover Banner */}
+        <CompanyCover src={company.coverImage} name={company.name}>
           <div className="absolute right-6 top-6">
             <Link
               href={`/companies/${company._id}`}
@@ -179,7 +178,7 @@ export default function MyCompanyPage() {
               <ExternalLink size={13} />
             </Link>
           </div>
-        </div>
+        </CompanyCover>
 
         <div className="px-6 pb-8 sm:px-10">
           {/* Identity Bar */}

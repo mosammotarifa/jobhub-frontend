@@ -12,6 +12,7 @@ import {
   type CreateCompanyData,
 } from "@/lib/company.service";
 import type { Company } from "@/types/company.types";
+import CompanyCover from "@/components/shared/CompanyCover";
 import { FormPageSkeleton } from "@/components/skeletons/PageSkeletons";
 
 export default function CreateCompanyPage() {
@@ -28,6 +29,7 @@ export default function CreateCompanyPage() {
     website: "",
     location: "",
     logo: "",
+    coverImage: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -85,7 +87,11 @@ export default function CreateCompanyPage() {
         return;
       }
 
-      const response = await createCompany(formData);
+      const trimmedCover = formData.coverImage?.trim();
+      const response = await createCompany({
+        ...formData,
+        coverImage: trimmedCover || undefined,
+      });
 
       setSuccess(response.message);
 
@@ -260,6 +266,32 @@ export default function CreateCompanyPage() {
               placeholder="https://example.com/logo.png"
               className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-slate-700">
+              Company Cover Image URL
+              <span className="ml-1 font-normal text-slate-400">
+                (Optional)
+              </span>
+            </label>
+            <input
+              type="url"
+              name="coverImage"
+              value={formData.coverImage ?? ""}
+              onChange={handleChange}
+              placeholder="https://example.com/cover.jpg"
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+            {formData.coverImage?.trim() && (
+              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200">
+                <CompanyCover
+                  src={formData.coverImage}
+                  name={formData.name || "Company"}
+                  heightClass="h-32 sm:h-40"
+                />
+              </div>
+            )}
           </div>
 
           {error && (

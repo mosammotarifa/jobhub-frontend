@@ -291,8 +291,8 @@ function SignInFormContent() {
                 )}
               </div>
 
-              {/* Remember Me and Forgot Password */}
-              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              {/* Remember Me */}
+              <div className="flex items-center justify-between gap-3 text-sm">
                 <label className="flex cursor-pointer items-center gap-2 text-slate-600">
                   <input
                     {...register("rememberMe")}
@@ -301,13 +301,6 @@ function SignInFormContent() {
                   />
                   Remember me
                 </label>
-
-                <Link
-                  href="/forgot-password"
-                  className="font-semibold text-blue-600 transition hover:text-blue-700 hover:underline"
-                >
-                  Forgot password?
-                </Link>
               </div>
 
               {/* Submit */}

@@ -35,6 +35,7 @@ export default function MyCompanyPage() {
   const [activeJobs, setActiveJobs] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -77,13 +78,16 @@ export default function MyCompanyPage() {
 
     try {
       setDeleting(true);
+      setActionError("");
       await deleteCompany(company._id);
       setCompany(null);
       setJobs([]);
       setActiveJobs(0);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete company");
+      setActionError(
+        err instanceof Error ? err.message : "Failed to delete company",
+      );
     } finally {
       setDeleting(false);
       setShowDeleteModal(false);
@@ -120,6 +124,12 @@ export default function MyCompanyPage() {
 
   return (
     <div className="space-y-8">
+      {actionError && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
+
       {/* Main Company Profile Card */}
       <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         {/* Top Cover Image */}

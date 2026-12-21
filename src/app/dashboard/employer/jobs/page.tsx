@@ -27,6 +27,7 @@ const EmployerJobsPage = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Job | null>(null);
@@ -58,7 +59,7 @@ const EmployerJobsPage = () => {
 
     try {
       setUpdatingId(job._id);
-      setError("");
+      setActionError("");
       setActionMessage("");
       await updateJobStatus(job._id, nextStatus);
       setJobs((prev) =>
@@ -68,7 +69,7 @@ const EmployerJobsPage = () => {
       );
       setActionMessage(`"${job.title}" marked as ${nextStatus}.`);
     } catch (err) {
-      setError(
+      setActionError(
         err instanceof Error ? err.message : "Failed to update job status.",
       );
     } finally {
@@ -81,14 +82,16 @@ const EmployerJobsPage = () => {
 
     try {
       setDeleting(true);
-      setError("");
+      setActionError("");
       setActionMessage("");
       await deleteJob(deleteTarget._id);
       setJobs((prev) => prev.filter((item) => item._id !== deleteTarget._id));
       setActionMessage(`"${deleteTarget.title}" was deleted.`);
       setDeleteTarget(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete job.");
+      setActionError(
+        err instanceof Error ? err.message : "Failed to delete job.",
+      );
     } finally {
       setDeleting(false);
     }
@@ -152,6 +155,12 @@ const EmployerJobsPage = () => {
           </div>
         </div>
       </div>
+
+      {actionError && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
 
       {actionMessage && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">

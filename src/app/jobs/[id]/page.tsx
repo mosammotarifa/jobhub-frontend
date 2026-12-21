@@ -38,22 +38,8 @@ const JobDetailsPage = () => {
   useEffect(() => {
     const fetchJob = async () => {
       try {
-        const [jobRes, savedRes] = await Promise.allSettled([
-          getJobById(id),
-          getSavedJobs(),
-        ]);
-
-        if (jobRes.status === "fulfilled") {
-          setJob(jobRes.value.job);
-        } else {
-          setError("Failed to load job details.");
-        }
-
-        if (savedRes.status === "fulfilled") {
-          setIsSaved(
-            (savedRes.value.savedJobs ?? []).some((item) => item._id === id),
-          );
-        }
+        const response = await getJobById(id);
+        setJob(response.job);
       } catch {
         setError("Failed to load job details.");
       } finally {
@@ -63,6 +49,33 @@ const JobDetailsPage = () => {
 
     fetchJob();
   }, [id]);
+
+  useEffect(() => {
+    if (
+      isSessionPending ||
+      !session?.user ||
+      normalizeRole(session.user.role) !== "jobseeker"
+    ) {
+      return;
+    }
+
+    let ignore = false;
+    getSavedJobs()
+      .then((savedRes) => {
+        if (!ignore) {
+          setIsSaved(
+            (savedRes.savedJobs ?? []).some((item) => item._id === id),
+          );
+        }
+      })
+      .catch(() => {
+        // Ignore if session is unavailable.
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [id, isSessionPending, session?.user]);
 
   const isJobseekerOrGuest =
     !session?.user || normalizeRole(session.user.role) === "jobseeker";

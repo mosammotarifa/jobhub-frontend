@@ -48,6 +48,7 @@ export default function EmployerAllApplicationsPage() {
   const [selectedJobId, setSelectedJobId] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     if (isSessionPending) return;
@@ -104,6 +105,7 @@ export default function EmployerAllApplicationsPage() {
     status: "reviewing" | "accepted" | "rejected",
   ) => {
     try {
+      setActionError("");
       await updateApplicationStatus(applicationId, { status });
       setApplications((prev) =>
         prev.map((app) =>
@@ -111,7 +113,7 @@ export default function EmployerAllApplicationsPage() {
         ),
       );
     } catch (err) {
-      setError(
+      setActionError(
         err instanceof Error
           ? err.message
           : "Failed to update application status.",
@@ -155,7 +157,13 @@ export default function EmployerAllApplicationsPage() {
             <p className="text-xs font-medium text-slate-500">
               Showing Applications
             </p>
-            {loading ? (
+            {actionError && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
+
+      {loading ? (
               <div className="mt-1 h-7 w-12 animate-pulse rounded-lg bg-slate-200" />
             ) : (
               <p className="text-xl font-bold text-slate-900">
@@ -187,6 +195,12 @@ export default function EmployerAllApplicationsPage() {
           </select>
         </div>
       </section>
+
+      {actionError && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
 
       {loading ? (
         <ApplicationCardSkeletonList count={3} />

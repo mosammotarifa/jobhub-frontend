@@ -33,6 +33,7 @@ const EmployerApplicationsPage = () => {
   const [loading, setLoading] = useState(true);
   const [notAuthorized, setNotAuthorized] = useState(false);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     if (isSessionPending) return;
@@ -83,6 +84,7 @@ const EmployerApplicationsPage = () => {
     status: "reviewing" | "accepted" | "rejected",
   ) => {
     try {
+      setActionError("");
       await updateApplicationStatus(applicationId, { status });
 
       setApplications((previousApplications) =>
@@ -93,7 +95,7 @@ const EmployerApplicationsPage = () => {
         ),
       );
     } catch (err) {
-      setError(
+      setActionError(
         err instanceof Error
           ? err.message
           : "Failed to update application status.",
@@ -133,6 +135,12 @@ const EmployerApplicationsPage = () => {
           application status.
         </p>
       </div>
+
+      {actionError && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
 
       {loading ? (
         <ApplicationCardSkeletonList count={3} />

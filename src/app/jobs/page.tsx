@@ -17,7 +17,7 @@ import { JobCardSkeletonGrid } from "@/components/skeletons/PageSkeletons";
 function JobsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: session } = useSession();
+  const { data: session, isPending: isSessionPending } = useSession();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [location, setLocation] = useState(
@@ -130,18 +130,29 @@ function JobsPageContent() {
     }
   };
   useEffect(() => {
-    const fetchSavedJobs = async () => {
-      try {
-        const response = await getSavedJobs();
+    if (
+      isSessionPending ||
+      !session?.user ||
+      normalizeRole(session.user.role) !== "jobseeker"
+    ) {
+      return;
+    }
 
-        setSavedJobIds(response.savedJobs.map((job) => job._id));
-      } catch {
-        // User may not be signed in.
-      }
+    let ignore = false;
+    getSavedJobs()
+      .then((response) => {
+        if (!ignore) {
+          setSavedJobIds(response.savedJobs.map((job) => job._id));
+        }
+      })
+      .catch(() => {
+        // Ignore if session is unavailable.
+      });
+
+    return () => {
+      ignore = true;
     };
-
-    fetchSavedJobs();
-  }, []);
+  }, [isSessionPending, session?.user]);
   return (
     <main className="min-h-screen bg-slate-50">
       {/* Hero Section */}

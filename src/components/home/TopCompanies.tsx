@@ -13,6 +13,7 @@ import { getCompanies } from "@/lib/company.service";
 import { getJobs } from "@/lib/job.service";
 import type { Company } from "@/types/company.types";
 import CompanyLogo from "@/components/shared/CompanyLogo";
+import CompanyCover from "@/components/shared/CompanyCover";
 import { CompanyCardSkeletonGrid } from "@/components/skeletons/PageSkeletons";
 
 interface CompanyWithOpenJobs extends Company {
@@ -148,49 +149,59 @@ const TopCompanies = () => {
               {companies.map((company) => (
                 <div
                   key={company._id}
-                  className="group flex flex-col rounded-2xl border border-gray-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-100/50"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-100/50"
                 >
-                  {/* Company Logo */}
-                  <CompanyLogo
-                    src={company.logo}
+                  <CompanyCover
+                    src={company.coverImage}
                     name={company.name}
-                    sizeClass="h-16 w-16"
-                    iconSize={28}
-                    className="border-2 shadow-sm"
+                    heightClass="h-24"
                   />
 
-                  {/* Company Details */}
-                  <h3 className="mt-6 truncate text-lg font-bold text-gray-900">
-                    {company.name}
-                  </h3>
+                  <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
+                    {/* Company Logo */}
+                    <div>
+                      <CompanyLogo
+                        src={company.logo}
+                        name={company.name}
+                        sizeClass="h-16 w-16"
+                        iconSize={28}
+                        className="border-2 border-slate-100 shadow-sm"
+                      />
+                    </div>
 
-                  <p className="mt-2 truncate text-sm text-gray-500">
-                    {company.industry}
-                  </p>
+                    {/* Company Details */}
+                    <h3 className="mt-4 truncate text-lg font-bold text-gray-900">
+                      {company.name}
+                    </h3>
 
-                  <div className="mt-5 flex items-center gap-2 text-sm text-gray-500">
-                    <MapPin size={16} className="shrink-0 text-blue-600" />
-                    <span className="truncate">{company.location}</span>
+                    <p className="mt-1.5 truncate text-sm text-gray-500">
+                      {company.industry}
+                    </p>
+
+                    <div className="mt-4 flex items-center gap-2 text-sm text-gray-500">
+                      <MapPin size={16} className="shrink-0 text-blue-600" />
+                      <span className="truncate">{company.location}</span>
+                    </div>
+
+                    <div className="mt-3 flex items-center gap-2 text-sm font-medium text-blue-600">
+                      <BriefcaseBusiness size={16} />
+                      <span>
+                        {company.openPositions} Open{" "}
+                        {company.openPositions === 1 ? "Position" : "Positions"}
+                      </span>
+                    </div>
+
+                    {/* View Company */}
+                    <Link
+                      href={`/companies/${company._id}`}
+                      className="mt-auto pt-6"
+                    >
+                      <span className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white">
+                        View Company
+                        <ArrowRight size={16} />
+                      </span>
+                    </Link>
                   </div>
-
-                  <div className="mt-3 flex items-center gap-2 text-sm font-medium text-blue-600">
-                    <BriefcaseBusiness size={16} />
-                    <span>
-                      {company.openPositions} Open{" "}
-                      {company.openPositions === 1 ? "Position" : "Positions"}
-                    </span>
-                  </div>
-
-                  {/* View Company */}
-                  <Link
-                    href={`/companies/${company._id}`}
-                    className="mt-auto pt-6"
-                  >
-                    <span className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white">
-                      View Company
-                      <ArrowRight size={16} />
-                    </span>
-                  </Link>
                 </div>
               ))}
             </div>

@@ -28,14 +28,14 @@ export default function CompanyLogo({
         src={src}
         alt={`${name} logo`}
         onError={() => setFailedSrc(src)}
-        className={`${sizeClass} rounded-2xl border-4 border-white bg-white object-cover shadow-lg ${className}`}
+        className={`${sizeClass} rounded-2xl border-4 border-white bg-white object-cover shadow-md ring-1 ring-slate-200/80 ${className}`}
       />
     );
   }
 
   return (
     <div
-      className={`flex ${sizeClass} items-center justify-center rounded-2xl border-4 border-white bg-gradient-to-br from-blue-50 to-sky-100 text-blue-600 shadow-lg ${className}`}
+      className={`flex ${sizeClass} items-center justify-center rounded-2xl border-4 border-white bg-gradient-to-br from-blue-50 to-sky-100 text-blue-600 shadow-md ring-1 ring-slate-200/80 ${className}`}
     >
       <Building2 size={iconSize} />
     </div>

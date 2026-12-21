@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { deleteCompany, getCompanies } from "@/lib/company.service";
 import type { Company } from "@/types/company.types";
+import CompanyCover from "@/components/shared/CompanyCover";
+import CompanyLogo from "@/components/shared/CompanyLogo";
 import ConfirmDeleteModal from "@/components/shared/ConfirmDeleteModal";
 import { CompanyCardSkeletonGrid } from "@/components/skeletons/PageSkeletons";
 
@@ -149,14 +151,24 @@ export default function AdminCompaniesPage() {
           {filteredCompanies.map((company) => (
             <article
               key={company._id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-200 hover:shadow-md"
+              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-200 hover:shadow-md"
             >
               <div>
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex min-w-0 items-center gap-3.5">
-                    <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
-                      <Building2 size={22} />
-                    </div>
+                <CompanyCover
+                  src={company.coverImage}
+                  name={company.name}
+                  heightClass="h-24"
+                />
+
+                <div className="px-6 pt-5">
+                  <div className="flex items-center gap-3.5">
+                    <CompanyLogo
+                      src={company.logo}
+                      name={company.name}
+                      sizeClass="size-14 shrink-0"
+                      iconSize={22}
+                      className="border-2 border-slate-100 shadow-sm"
+                    />
                     <div className="min-w-0">
                       <h2 className="truncate text-lg font-bold text-slate-900">
                         {company.name}
@@ -166,34 +178,34 @@ export default function AdminCompaniesPage() {
                       </p>
                     </div>
                   </div>
-                </div>
 
-                <p className="mt-4 line-clamp-2 text-sm leading-6 text-slate-600">
-                  {company.description}
-                </p>
-
-                <div className="mt-4 space-y-1.5 text-xs text-slate-500">
-                  <p className="flex items-center gap-1.5">
-                    <MapPin size={14} className="text-slate-400" />
-                    {company.location}
+                  <p className="mt-4 line-clamp-2 text-sm leading-6 text-slate-600">
+                    {company.description}
                   </p>
-                  {company.website && (
+
+                  <div className="mt-4 space-y-1.5 text-xs text-slate-500">
                     <p className="flex items-center gap-1.5">
-                      <Globe size={14} className="text-slate-400" />
-                      <a
-                        href={company.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="truncate text-blue-600 hover:underline"
-                      >
-                        {company.website}
-                      </a>
+                      <MapPin size={14} className="text-slate-400" />
+                      {company.location}
                     </p>
-                  )}
+                    {company.website && (
+                      <p className="flex items-center gap-1.5">
+                        <Globe size={14} className="text-slate-400" />
+                        <a
+                          href={company.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="truncate text-blue-600 hover:underline"
+                        >
+                          {company.website}
+                        </a>
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+              <div className="mx-6 mt-6 flex items-center justify-between border-t border-slate-100 py-4">
                 <Link
                   href={`/companies/${company._id}`}
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700"

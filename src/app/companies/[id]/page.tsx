@@ -123,22 +123,32 @@ export default function CompanyDetailsPage() {
     <RequireRole>
       <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:py-14">
       <div className="mx-auto max-w-6xl space-y-8">
-        <Link
-          href="/companies"
-          className="inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-slate-500 transition hover:text-blue-600"
-        >
-          <ArrowLeft size={17} />
-          Back to Companies
-        </Link>
-
         {/* Company Header Banner */}
         <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <CompanyCover src={company.coverImage} name={company.name} />
+          <CompanyCover
+            src={company.coverImage}
+            name={company.name}
+            heightClass="h-52 sm:h-64"
+          >
+            <div className="absolute left-6 top-5">
+              <Link
+                href="/companies"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-slate-950/35 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-slate-950/55"
+              >
+                <ArrowLeft size={15} />
+                Back to Companies
+              </Link>
+            </div>
+          </CompanyCover>
 
-          <div className="px-6 pb-8 sm:px-10">
-            <div className="-mt-14 flex flex-col justify-between gap-6 sm:-mt-16 lg:flex-row lg:items-end">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
-                <CompanyLogo src={company.logo} name={company.name} />
+          <div className="px-6 pb-8 pt-6 sm:px-10 sm:pt-8">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                <CompanyLogo
+                  src={company.logo}
+                  name={company.name}
+                  sizeClass="size-24 sm:size-28 shrink-0"
+                />
 
                 <div className="min-w-0 pb-1">
                   <div className="flex flex-wrap items-center gap-2">

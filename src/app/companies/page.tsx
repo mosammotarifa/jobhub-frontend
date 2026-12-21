@@ -7,6 +7,7 @@ import { ArrowUpRight, Building2, Globe, MapPin, Search } from "lucide-react";
 import { getCompanies } from "@/lib/company.service";
 import type { Company } from "@/types/company.types";
 import CompanyLogo from "@/components/shared/CompanyLogo";
+import CompanyCover from "@/components/shared/CompanyCover";
 import RequireRole from "@/components/auth/RequireRole";
 import { CompanyCardSkeletonGrid } from "@/components/skeletons/PageSkeletons";
 
@@ -208,49 +209,57 @@ export default function CompaniesPage() {
               {filteredCompanies.map((company) => (
                 <article
                   key={company._id}
-                  className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
+                  className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <CompanyLogo
-                      src={company.logo}
-                      name={company.name}
-                      sizeClass="size-16"
-                      iconSize={28}
-                      className="border-2 shadow-sm"
-                    />
-                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                      {company.industry}
-                    </span>
-                  </div>
+                  <CompanyCover
+                    src={company.coverImage}
+                    name={company.name}
+                    heightClass="h-28"
+                  />
 
-                  <h3 className="mt-5 text-xl font-bold text-slate-900">
-                    {company.name}
-                  </h3>
-
-                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin size={14} className="text-blue-600" />
-                      {company.location}
-                    </span>
-                    {company.website && (
-                      <span className="inline-flex items-center gap-1 text-slate-400">
-                        <Globe size={13} />
-                        Website
+                  <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <CompanyLogo
+                        src={company.logo}
+                        name={company.name}
+                        sizeClass="size-16 shrink-0"
+                        iconSize={28}
+                        className="border-2 border-slate-100 shadow-sm"
+                      />
+                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                        {company.industry}
                       </span>
-                    )}
+                    </div>
+
+                    <h3 className="mt-4 text-xl font-bold text-slate-900">
+                      {company.name}
+                    </h3>
+
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin size={14} className="text-blue-600" />
+                        {company.location}
+                      </span>
+                      {company.website && (
+                        <span className="inline-flex items-center gap-1 text-slate-400">
+                          <Globe size={13} />
+                          Website
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="mt-4 line-clamp-3 flex-1 text-sm leading-6 text-slate-500">
+                      {company.description}
+                    </p>
+
+                    <Link
+                      href={`/companies/${company._id}`}
+                      className="mt-6 flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                    >
+                      View Company
+                      <ArrowUpRight size={16} />
+                    </Link>
                   </div>
-
-                  <p className="mt-4 line-clamp-3 flex-1 text-sm leading-6 text-slate-500">
-                    {company.description}
-                  </p>
-
-                  <Link
-                    href={`/companies/${company._id}`}
-                    className="mt-6 flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
-                  >
-                    View Company
-                    <ArrowUpRight size={16} />
-                  </Link>
                 </article>
               ))}
             </div>

@@ -120,59 +120,23 @@ export default function MyCompanyPage() {
 
   return (
     <div className="space-y-8">
-      {/* Top Action Header */}
-      <div className="flex flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold tracking-wide text-blue-700">
-            <Building2 size={14} />
-            EMPLOYER WORKSPACE
-          </div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Company Profile
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
-            Manage your brand identity, company overview, and active job
-            postings.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2.5">
-          <Link
-            href="/dashboard/employer/post-job"
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-          >
-            <Plus size={16} />
-            Post a Job
-          </Link>
-
-          <Link
-            href="/dashboard/employer/company/edit"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-          >
-            <Pencil size={16} />
-            Edit
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setShowDeleteModal(true)}
-            disabled={deleting}
-            className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
-          >
-            <Trash2 size={16} />
-            {deleting ? "Deleting..." : "Delete"}
-          </button>
-        </div>
-      </div>
-
       {/* Main Company Profile Card */}
       <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        {/* Cover Banner */}
-        <CompanyCover src={company.coverImage} name={company.name}>
-          <div className="absolute right-6 top-6">
+        {/* Top Cover Image */}
+        <CompanyCover
+          src={company.coverImage}
+          name={company.name}
+          heightClass="h-52 sm:h-64"
+        >
+          <div className="absolute inset-x-6 top-5 flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-slate-950/35 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-md">
+              <Building2 size={13} />
+              Company Profile
+            </span>
+
             <Link
               href={`/companies/${company._id}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-slate-950/35 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-slate-950/55"
             >
               Public Profile
               <ExternalLink size={13} />
@@ -180,11 +144,15 @@ export default function MyCompanyPage() {
           </div>
         </CompanyCover>
 
-        <div className="px-6 pb-8 sm:px-10">
-          {/* Identity Bar */}
-          <div className="-mt-14 flex flex-col justify-between gap-6 sm:-mt-16 lg:flex-row lg:items-end">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
-              <CompanyLogo src={company.logo} name={company.name} />
+        <div className="px-6 pb-8 pt-6 sm:px-10 sm:pt-8">
+          {/* Identity & Actions Bar */}
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <CompanyLogo
+                src={company.logo}
+                name={company.name}
+                sizeClass="size-24 sm:size-28 shrink-0"
+              />
 
               <div className="min-w-0 pb-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -197,29 +165,59 @@ export default function MyCompanyPage() {
                   </span>
                 </div>
 
-                <h2 className="mt-3 break-words text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                <h1 className="mt-3 break-words text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                   {company.name}
-                </h2>
+                </h1>
 
-                <p className="mt-1.5 flex items-center gap-2 text-sm text-slate-500">
-                  <MapPin size={16} className="shrink-0 text-blue-600" />
-                  {company.location}
-                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-500">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={16} className="shrink-0 text-blue-600" />
+                    {company.location}
+                  </span>
+
+                  {company.website && (
+                    <a
+                      href={company.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-medium text-blue-600 transition hover:text-blue-700 hover:underline"
+                    >
+                      <Globe size={15} />
+                      {company.website.replace(/^https?:\/\//, "")}
+                      <ArrowUpRight size={14} />
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
 
-            {company.website && (
-              <a
-                href={company.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                href="/dashboard/employer/post-job"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
               >
-                <Globe size={16} />
-                Visit Official Website
-                <ArrowUpRight size={15} />
-              </a>
-            )}
+                <Plus size={16} />
+                Post a Job
+              </Link>
+
+              <Link
+                href="/dashboard/employer/company/edit"
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              >
+                <Pencil size={16} />
+                Edit Profile
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(true)}
+                disabled={deleting}
+                className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+              >
+                <Trash2 size={16} />
+                {deleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
           </div>
 
           {/* Snapshot Stats Strip */}

@@ -39,8 +39,13 @@ function SignUpFormContent() {
   } = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
-      role: requestedRole,
+      name: "",
+      email: "",
+      phone: "",
       image: "",
+      role: requestedRole,
+      password: "",
+      confirmPassword: "",
     },
   });
   // Email and password registration

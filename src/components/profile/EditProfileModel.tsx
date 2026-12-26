@@ -7,9 +7,14 @@ import { authClient, useSession } from "@/lib/auth-client";
 interface EditProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSuccess?: (message: string) => void;
 }
 
-const EditProfileModal = ({ isOpen, onClose }: EditProfileModalProps) => {
+const EditProfileModal = ({
+  isOpen,
+  onClose,
+  onSuccess,
+}: EditProfileModalProps) => {
   const { data: session, isPending, refetch } = useSession();
 
   const [loading, setLoading] = useState(false);
@@ -59,6 +64,7 @@ const EditProfileModal = ({ isOpen, onClose }: EditProfileModalProps) => {
       }
 
       await refetch();
+      onSuccess?.("Profile updated successfully!");
       onClose();
     } catch {
       setError("Something went wrong. Please try again.");

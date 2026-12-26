@@ -10,10 +10,12 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import EditProfileModal from "./EditProfileModel";
+import Toast from "@/components/shared/Toast";
 import Link from "next/link";
 import { ProfileSkeleton } from "@/components/skeletons/PageSkeletons";
 const ProfilePage = () => {
   const [isEditing, setIsEditing] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
   const { data: session, isPending } = useSession();
   // const user = session.user;
 
@@ -225,7 +227,9 @@ const ProfilePage = () => {
       <EditProfileModal
         isOpen={isEditing}
         onClose={() => setIsEditing(false)}
+        onSuccess={(message) => setToastMessage(message)}
       />
+      <Toast message={toastMessage} onClose={() => setToastMessage("")} />
     </main>
   );
 };

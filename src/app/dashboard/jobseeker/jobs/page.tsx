@@ -22,6 +22,7 @@ import {
   saveJob,
 } from "@/lib/saved-job.service";
 import type { Job } from "@/types/job.types";
+import Pagination from "@/components/shared/Pagination";
 import { JobCardSkeletonGrid } from "@/components/skeletons/PageSkeletons";
 
 export default function JobseekerFindJobsPage() {
@@ -293,7 +294,7 @@ export default function JobseekerFindJobsPage() {
 
       {/* Results */}
       {loading ? (
-        <JobCardSkeletonGrid count={6} columns="3" />
+        <JobCardSkeletonGrid count={9} columns="3" />
       ) : error ? (
         <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-600">
           {error}
@@ -403,33 +404,11 @@ export default function JobseekerFindJobsPage() {
             })}
           </div>
 
-          {totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-              <button
-                type="button"
-                onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                disabled={page === 1}
-                className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Previous
-              </button>
-
-              <span className="text-sm font-semibold text-slate-600">
-                Page {page} of {totalPages}
-              </span>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setPage((prev) => Math.min(totalPages, prev + 1))
-                }
-                disabled={page === totalPages}
-                className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Next
-              </button>
-            </div>
-          )}
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         </>
       )}
     </div>

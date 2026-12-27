@@ -13,7 +13,10 @@ import {
 import { deleteJob, getJobs, updateJobStatus } from "@/lib/job.service";
 import type { Job } from "@/types/job.types";
 import ConfirmDeleteModal from "@/components/shared/ConfirmDeleteModal";
+import Pagination from "@/components/shared/Pagination";
 import { JobCardSkeletonGrid } from "@/components/skeletons/PageSkeletons";
+
+const JOBS_PER_PAGE = 9;
 
 export default function AdminJobsPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -21,6 +24,7 @@ export default function AdminJobsPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">(
     "all",
   );
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
@@ -109,6 +113,13 @@ export default function AdminJobsPage() {
     }
   };
 
+  const totalPages = Math.max(1, Math.ceil(filteredJobs.length / JOBS_PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedJobs = useMemo(() => {
+    const start = (currentPage - 1) * JOBS_PER_PAGE;
+    return filteredJobs.slice(start, start + JOBS_PER_PAGE);
+  }, [filteredJobs, currentPage]);
+
   const activeCount = jobs.filter((job) => job.status === "active").length;
 
   return (
@@ -147,7 +158,10 @@ export default function AdminJobsPage() {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search by title, category, or location..."
             className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
@@ -158,7 +172,10 @@ export default function AdminJobsPage() {
             <button
               key={status}
               type="button"
-              onClick={() => setStatusFilter(status)}
+              onClick={() => {
+                setStatusFilter(status);
+                setPage(1);
+              }}
               className={`rounded-xl px-4 py-2.5 text-xs font-semibold capitalize transition ${
                 statusFilter === status
                   ? "bg-blue-600 text-white"
@@ -185,7 +202,7 @@ export default function AdminJobsPage() {
 
       {/* Jobs List */}
       {loading ? (
-        <JobCardSkeletonGrid count={4} columns="2" />
+        <JobCardSkeletonGrid count={9} columns="3" />
       ) : filteredJobs.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
           <BriefcaseBusiness size={36} className="mx-auto text-slate-400" />
@@ -197,8 +214,9 @@ export default function AdminJobsPage() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2">
-          {filteredJobs.map((job) => (
+        <>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {paginatedJobs.map((job) => (
             <article
               key={job._id}
               className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-200 hover:shadow-md"
@@ -278,8 +296,15 @@ export default function AdminJobsPage() {
                 </div>
               </div>
             </article>
-          ))}
-        </div>
+            ))}
+          </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       <ConfirmDeleteModal

@@ -20,11 +20,15 @@ import {
 import type { Job } from "@/types/job.types";
 import { JobCardSkeletonGrid } from "@/components/skeletons/PageSkeletons";
 import ConfirmDeleteModal from "@/components/shared/ConfirmDeleteModal";
+import Pagination from "@/components/shared/Pagination";
+
+const JOBS_PER_PAGE = 9;
 
 const EmployerJobsPage = () => {
   const { data: session, isPending: isSessionPending } = useSession();
 
   const [jobs, setJobs] = useState<Job[]>([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
@@ -96,6 +100,13 @@ const EmployerJobsPage = () => {
       setDeleting(false);
     }
   };
+
+  const totalPages = Math.max(1, Math.ceil(jobs.length / JOBS_PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedJobs = jobs.slice(
+    (currentPage - 1) * JOBS_PER_PAGE,
+    currentPage * JOBS_PER_PAGE,
+  );
 
   return (
     <div className="space-y-8">
@@ -175,7 +186,7 @@ const EmployerJobsPage = () => {
       </div>
 
       {loading ? (
-        <JobCardSkeletonGrid count={4} columns="2" />
+        <JobCardSkeletonGrid count={9} columns="3" />
       ) : error ? (
         <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-600">
           {error}
@@ -201,8 +212,9 @@ const EmployerJobsPage = () => {
           </Link>
         </div>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2">
-          {jobs.map((job) => (
+        <>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {paginatedJobs.map((job) => (
             <article
               key={job._id}
               className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-900/5"
@@ -295,8 +307,15 @@ const EmployerJobsPage = () => {
                 </div>
               </div>
             </article>
-          ))}
-        </div>
+            ))}
+          </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       <ConfirmDeleteModal

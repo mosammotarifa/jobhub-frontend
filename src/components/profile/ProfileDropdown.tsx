@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPath } from "@/lib/role-routes";
+import { clearPendingSocialAuth, showToast } from "@/lib/toast";
 
 interface ProfileDropdownProps {
   name: string;
@@ -30,8 +31,10 @@ const ProfileDropdown = ({
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
   const handleSignOut = async () => {
+    clearPendingSocialAuth();
     await authClient.signOut();
     setIsOpen(false);
+    showToast("Signed out successfully. See you soon!", "success");
     router.push("/sign-in");
     router.refresh();
   };

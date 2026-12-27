@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { clearPendingSocialAuth, showToast } from "@/lib/toast";
 import {
   LayoutDashboard,
   BriefcaseBusiness,
@@ -75,8 +76,10 @@ export default function DashboardSidebar({
   const router = useRouter();
 
   const handleSignOut = async () => {
+    clearPendingSocialAuth();
     await authClient.signOut();
     onClose();
+    showToast("Signed out successfully. See you soon!", "success");
     router.push("/sign-in");
     router.refresh();
   };

@@ -9,6 +9,11 @@ import { Eye, EyeOff } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
 import {
+  clearPendingSocialAuth,
+  setPendingSocialAuth,
+  showToast,
+} from "@/lib/toast";
+import {
   getDashboardPath,
   getSafeCallbackUrl,
   isCallbackAllowedForRole,
@@ -74,6 +79,12 @@ function SignInFormContent() {
           ? safeCallbackUrl
           : getDashboardPath(role);
 
+      const userName = session.user.name?.trim();
+      showToast(
+        userName ? `Welcome back, ${userName}!` : "Welcome back!",
+        "success",
+      );
+
       router.replace(targetPath);
       router.refresh();
     } catch {
@@ -87,13 +98,24 @@ function SignInFormContent() {
   const handleSocialSignIn = async (provider: "google" | "github") => {
     setLoading(true);
     setServerError("");
+    setPendingSocialAuth("sign-in");
 
     try {
-      await authClient.signIn.social({
+      const res = await authClient.signIn.social({
         provider,
         callbackURL: safeCallbackUrl ?? "/",
       });
+
+      if (res?.error) {
+        clearPendingSocialAuth();
+        setServerError(
+          res.error.message ||
+            `Unable to sign in with ${provider}. Please try again.`,
+        );
+        setLoading(false);
+      }
     } catch {
+      clearPendingSocialAuth();
       setServerError(`Unable to sign in with ${provider}. Please try again.`);
       setLoading(false);
     }

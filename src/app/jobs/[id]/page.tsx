@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getJobById } from "@/lib/job.service";
+import { getCompanies } from "@/lib/company.service";
 import {
   getSavedJobs,
   removeSavedJob,
@@ -10,11 +11,15 @@ import {
 import { useSession } from "@/lib/auth-client";
 import { normalizeRole } from "@/lib/role-routes";
 import type { Job } from "@/types/job.types";
+import type { Company } from "@/types/company.types";
+import CompanyCover from "@/components/shared/CompanyCover";
+import CompanyLogo from "@/components/shared/CompanyLogo";
 import { DetailPageSkeleton } from "@/components/skeletons/PageSkeletons";
 
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Bookmark,
   BookmarkCheck,
   MapPin,
@@ -23,6 +28,7 @@ import {
   DollarSign,
   Building2,
   CheckCircle2,
+  Globe,
 } from "lucide-react";
 const JobDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -30,6 +36,7 @@ const JobDetailsPage = () => {
   const { data: session, isPending: isSessionPending } = useSession();
 
   const [job, setJob] = useState<Job | null>(null);
+  const [company, setCompany] = useState<Company | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -38,8 +45,25 @@ const JobDetailsPage = () => {
   useEffect(() => {
     const fetchJob = async () => {
       try {
-        const response = await getJobById(id);
-        setJob(response.job);
+        const [jobRes, companiesRes] = await Promise.allSettled([
+          getJobById(id),
+          getCompanies(),
+        ]);
+
+        if (jobRes.status === "fulfilled") {
+          const loadedJob = jobRes.value.job;
+          setJob(loadedJob);
+
+          if (companiesRes.status === "fulfilled") {
+            const matched =
+              (companiesRes.value.companies ?? []).find(
+                (item) => item.employerId === loadedJob.employerId,
+              ) ?? null;
+            setCompany(matched);
+          }
+        } else {
+          setError("Failed to load job details.");
+        }
       } catch {
         setError("Failed to load job details.");
       } finally {
@@ -121,38 +145,78 @@ const JobDetailsPage = () => {
     );
   }
   return (
-    <main className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <section className="bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 px-4 py-14 text-white">
-        <div className="mx-auto max-w-5xl">
-          <Link
-            href="/jobs"
-            className="mb-8 inline-flex items-center gap-2 text-sm text-blue-200 transition hover:text-white"
+    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-5xl space-y-8">
+        {/* Header Card with Company Cover & Identity */}
+        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <CompanyCover
+            src={company?.coverImage}
+            name={company?.name ?? job.title}
+            heightClass="h-44 sm:h-56"
           >
-            <ArrowLeft size={17} />
-            Back to jobs
-          </Link>
-
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10">
-              <Building2 size={32} />
+            <div className="absolute left-6 top-5">
+              <Link
+                href="/jobs"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-slate-950/35 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-slate-950/55"
+              >
+                <ArrowLeft size={15} />
+                Back to jobs
+              </Link>
             </div>
+          </CompanyCover>
 
-            <div>
-              <span className="text-sm font-medium text-sky-300">
-                Job Opportunity
-              </span>
-              <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
-                {job.title}
-              </h1>
-              <div className="mt-2 text-blue-200">{job.categoryName}</div>
+          <div className="px-6 pb-8 pt-6 sm:px-8">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <CompanyLogo
+                src={company?.logo}
+                name={company?.name ?? job.title}
+                sizeClass="size-20 sm:size-24 shrink-0"
+                iconSize={34}
+              />
+
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                    {job.categoryName}
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold capitalize text-slate-600">
+                    {job.jobType.replace("-", " ")}
+                  </span>
+                </div>
+
+                <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                  {job.title}
+                </h1>
+
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-500">
+                  {company ? (
+                    <Link
+                      href={`/companies/${company._id}`}
+                      className="inline-flex items-center gap-1.5 font-semibold text-blue-600 hover:underline"
+                    >
+                      <Building2 size={15} />
+                      {company.name}
+                      <ArrowUpRight size={14} />
+                    </Link>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+                      <Building2 size={15} className="text-slate-400" />
+                      Verified Employer
+                    </span>
+                  )}
+
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={15} className="text-slate-400" />
+                    {job.location}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Details */}
-      <section className="mx-auto grid max-w-5xl gap-8 px-4 py-12 lg:grid-cols-3">
+        {/* Details */}
+        <section className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
           {/* Job Overview */}
           <div className="rounded-2xl border border-slate-200 bg-white p-7">
@@ -258,9 +322,9 @@ const JobDetailsPage = () => {
           </div>
         </div>
 
-        {/* Apply Card */}
-        <aside>
-          <div className="sticky top-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        {/* Apply & Company Sidebar */}
+        <aside className="space-y-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">
               Interested in this job?
             </h2>
@@ -320,8 +384,66 @@ const JobDetailsPage = () => {
                 : "Sign in or create an account before applying."}
             </p>
           </div>
+
+          {company && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+                Hiring Company
+              </p>
+
+              <div className="mt-4 flex items-center gap-3.5">
+                <CompanyLogo
+                  src={company.logo}
+                  name={company.name}
+                  sizeClass="size-14 shrink-0"
+                  iconSize={24}
+                />
+                <div className="min-w-0">
+                  <h3 className="truncate text-base font-bold text-slate-900">
+                    {company.name}
+                  </h3>
+                  <p className="truncate text-xs font-semibold text-blue-600">
+                    {company.industry}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-600">
+                {company.description}
+              </p>
+
+              <div className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
+                <p className="flex items-center gap-2">
+                  <MapPin size={14} className="shrink-0 text-slate-400" />
+                  {company.location}
+                </p>
+                {company.website && (
+                  <p className="flex items-center gap-2">
+                    <Globe size={14} className="shrink-0 text-slate-400" />
+                    <a
+                      href={company.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="truncate text-blue-600 hover:underline"
+                    >
+                      {company.website.replace(/^https?:\/\//, "")}
+                    </a>
+                  </p>
+                )}
+              </div>
+
+              <Link
+                href={`/companies/${company._id}`}
+                className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+              >
+                View Company Profile
+                <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          )}
         </aside>
-      </section>
+        </section>
+      </div>
     </main>
   );
 };

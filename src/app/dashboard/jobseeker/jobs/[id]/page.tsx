@@ -9,12 +9,15 @@ import {
   Bookmark,
   BookmarkCheck,
   BriefcaseBusiness,
+  Building2,
   CalendarDays,
   CheckCircle2,
   DollarSign,
+  Globe,
   MapPin,
 } from "lucide-react";
 import { getJobById } from "@/lib/job.service";
+import { getCompanies } from "@/lib/company.service";
 import { getMyApplications } from "@/lib/application.service";
 import {
   getSavedJobs,
@@ -22,12 +25,16 @@ import {
   saveJob,
 } from "@/lib/saved-job.service";
 import type { Job } from "@/types/job.types";
+import type { Company } from "@/types/company.types";
+import CompanyCover from "@/components/shared/CompanyCover";
+import CompanyLogo from "@/components/shared/CompanyLogo";
 import { DetailPageSkeleton } from "@/components/skeletons/PageSkeletons";
 
 export default function JobseekerJobDetailsPage() {
   const { id } = useParams<{ id: string }>();
 
   const [job, setJob] = useState<Job | null>(null);
+  const [company, setCompany] = useState<Company | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [hasApplied, setHasApplied] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -40,14 +47,25 @@ export default function JobseekerJobDetailsPage() {
         setLoading(true);
         setError("");
 
-        const [jobRes, savedRes, appsRes] = await Promise.allSettled([
-          getJobById(id),
-          getSavedJobs(),
-          getMyApplications(),
-        ]);
+        const [jobRes, savedRes, appsRes, companiesRes] =
+          await Promise.allSettled([
+            getJobById(id),
+            getSavedJobs(),
+            getMyApplications(),
+            getCompanies(),
+          ]);
 
         if (jobRes.status === "fulfilled") {
-          setJob(jobRes.value.job);
+          const loadedJob = jobRes.value.job;
+          setJob(loadedJob);
+
+          if (companiesRes.status === "fulfilled") {
+            const matched =
+              (companiesRes.value.companies ?? []).find(
+                (item) => item.employerId === loadedJob.employerId,
+              ) ?? null;
+            setCompany(matched);
+          }
         } else {
           setError(
             jobRes.reason instanceof Error
@@ -116,68 +134,166 @@ export default function JobseekerJobDetailsPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header Banner */}
-      <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-sky-700 p-6 text-white shadow-sm sm:p-8">
-        <Link
-          href="/dashboard/jobseeker/jobs"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-200 transition hover:text-white"
+      {/* Header Card with Company Cover & Identity */}
+      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <CompanyCover
+          src={company?.coverImage}
+          name={company?.name ?? job.title}
+          heightClass="h-44 sm:h-52"
         >
-          <ArrowLeft size={16} />
-          Back to Find Jobs
-        </Link>
+          <div className="absolute inset-x-6 top-5 flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/dashboard/jobseeker/jobs"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-slate-950/35 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-slate-950/55"
+            >
+              <ArrowLeft size={15} />
+              Back to Find Jobs
+            </Link>
 
-        <div className="mt-6 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
-            <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-sky-100">
-              {job.categoryName}
+            <span
+              className={`rounded-full px-3.5 py-1 text-xs font-semibold capitalize backdrop-blur-md ${
+                job.status === "active"
+                  ? "bg-emerald-500/90 text-white"
+                  : "bg-slate-900/75 text-slate-200"
+              }`}
+            >
+              {job.status}
             </span>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              {job.title}
-            </h1>
-            <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-blue-100">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin size={15} />
-                {job.location}
-              </span>
-              <span className="inline-flex items-center gap-1.5 capitalize">
-                <BriefcaseBusiness size={15} />
-                {job.jobType.replace("-", " ")}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays size={15} />
-                Deadline: {new Date(job.deadline).toLocaleDateString()}
-              </span>
+          </div>
+        </CompanyCover>
+
+        <div className="px-6 pb-8 pt-6 sm:px-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <CompanyLogo
+                src={company?.logo}
+                name={company?.name ?? job.title}
+                sizeClass="size-20 sm:size-24 shrink-0"
+                iconSize={34}
+              />
+
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                    {job.categoryName}
+                  </span>
+                  <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold capitalize text-slate-600">
+                    {job.jobType.replace("-", " ")}
+                  </span>
+                </div>
+
+                <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                  {job.title}
+                </h1>
+
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-500">
+                  {company ? (
+                    <Link
+                      href={`/companies/${company._id}`}
+                      className="inline-flex items-center gap-1.5 font-semibold text-blue-600 hover:underline"
+                    >
+                      <Building2 size={15} />
+                      {company.name}
+                      <ArrowUpRight size={14} />
+                    </Link>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+                      <Building2 size={15} className="text-slate-400" />
+                      Verified Employer
+                    </span>
+                  )}
+
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={15} className="text-slate-400" />
+                    {job.location}
+                  </span>
+
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays size={15} className="text-slate-400" />
+                    Deadline: {new Date(job.deadline).toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleToggleSave}
+                disabled={saving}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-60"
+              >
+                {isSaved ? (
+                  <BookmarkCheck size={17} className="text-blue-600" />
+                ) : (
+                  <Bookmark size={17} />
+                )}
+                {isSaved ? "Saved" : "Save Job"}
+              </button>
+
+              {hasApplied ? (
+                <Link
+                  href="/dashboard/jobseeker/applications"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                >
+                  <CheckCircle2 size={17} />
+                  Applied • View Status
+                </Link>
+              ) : (
+                <Link
+                  href={`/dashboard/jobseeker/jobs/${job._id}/apply`}
+                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                >
+                  Apply Now
+                  <ArrowUpRight size={16} />
+                </Link>
+              )}
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={handleToggleSave}
-              disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-60"
-            >
-              {isSaved ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}
-              {isSaved ? "Saved" : "Save Job"}
-            </button>
+          {/* Key Highlights Strip */}
+          <div className="mt-7 grid gap-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl bg-white p-4 shadow-xs">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Salary Range
+              </p>
+              <p className="mt-1.5 flex items-center gap-1.5 text-base font-bold text-slate-900">
+                <DollarSign size={16} className="shrink-0 text-blue-600" />৳
+                {job.salary.min.toLocaleString("en-BD")} – ৳
+                {job.salary.max.toLocaleString("en-BD")}
+              </p>
+            </div>
 
-            {hasApplied ? (
-              <Link
-                href="/dashboard/jobseeker/applications"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
-              >
-                <CheckCircle2 size={17} />
-                Applied • View Status
-              </Link>
-            ) : (
-              <Link
-                href={`/dashboard/jobseeker/jobs/${job._id}/apply`}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-blue-950 shadow-sm transition hover:bg-blue-50"
-              >
-                Apply Now
-                <ArrowUpRight size={16} />
-              </Link>
-            )}
+            <div className="rounded-xl bg-white p-4 shadow-xs">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Employment Type
+              </p>
+              <p className="mt-1.5 flex items-center gap-1.5 text-base font-bold capitalize text-slate-900">
+                <BriefcaseBusiness
+                  size={16}
+                  className="shrink-0 text-blue-600"
+                />
+                {job.jobType.replace("-", " ")}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-white p-4 shadow-xs">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Work Location
+              </p>
+              <p className="mt-1.5 truncate text-base font-bold text-slate-900">
+                {job.location}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-white p-4 shadow-xs">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Deadline
+              </p>
+              <p className="mt-1.5 text-base font-bold text-slate-900">
+                {new Date(job.deadline).toLocaleDateString()}
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -185,35 +301,6 @@ export default function JobseekerJobDetailsPage() {
       {/* Main Content */}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          {/* Overview Metrics */}
-          <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-2">
-            <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
-                <DollarSign size={20} />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Salary Range</p>
-                <p className="mt-0.5 font-semibold text-slate-900">
-                  ৳{job.salary.min.toLocaleString("en-BD")} – ৳
-                  {job.salary.max.toLocaleString("en-BD")}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
-                <CalendarDays size={20} />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Application Deadline</p>
-                <p className="mt-0.5 font-semibold text-slate-900">
-                  {new Date(job.deadline).toLocaleDateString()}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Description & Lists */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <h2 className="text-xl font-bold text-slate-900">
               Job Description
@@ -260,9 +347,9 @@ export default function JobseekerJobDetailsPage() {
           </div>
         </div>
 
-        {/* Apply Sidebar */}
-        <aside>
-          <div className="sticky top-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        {/* Sidebar: Apply + Company Info */}
+        <aside className="space-y-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">
               {hasApplied
                 ? "Application Submitted"
@@ -292,6 +379,63 @@ export default function JobseekerJobDetailsPage() {
               </Link>
             )}
           </div>
+
+          {company && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+                Hiring Company
+              </p>
+
+              <div className="mt-4 flex items-center gap-3.5">
+                <CompanyLogo
+                  src={company.logo}
+                  name={company.name}
+                  sizeClass="size-14 shrink-0"
+                  iconSize={24}
+                />
+                <div className="min-w-0">
+                  <h3 className="truncate text-base font-bold text-slate-900">
+                    {company.name}
+                  </h3>
+                  <p className="truncate text-xs font-semibold text-blue-600">
+                    {company.industry}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-600">
+                {company.description}
+              </p>
+
+              <div className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
+                <p className="flex items-center gap-2">
+                  <MapPin size={14} className="shrink-0 text-slate-400" />
+                  {company.location}
+                </p>
+                {company.website && (
+                  <p className="flex items-center gap-2">
+                    <Globe size={14} className="shrink-0 text-slate-400" />
+                    <a
+                      href={company.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="truncate text-blue-600 hover:underline"
+                    >
+                      {company.website.replace(/^https?:\/\//, "")}
+                    </a>
+                  </p>
+                )}
+              </div>
+
+              <Link
+                href={`/companies/${company._id}`}
+                className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+              >
+                View Company Profile
+                <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          )}
         </aside>
       </div>
     </div>

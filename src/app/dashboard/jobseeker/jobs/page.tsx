@@ -7,6 +7,7 @@ import {
   Bookmark,
   BookmarkCheck,
   BriefcaseBusiness,
+  Building2,
   CalendarDays,
   CheckCircle2,
   MapPin,
@@ -14,6 +15,7 @@ import {
   Search,
 } from "lucide-react";
 import { getJobs } from "@/lib/job.service";
+import { getCompanies } from "@/lib/company.service";
 import { getCategories, type Category } from "@/lib/category.service";
 import { getMyApplications } from "@/lib/application.service";
 import {
@@ -22,12 +24,17 @@ import {
   saveJob,
 } from "@/lib/saved-job.service";
 import type { Job } from "@/types/job.types";
+import type { Company } from "@/types/company.types";
+import CompanyLogo from "@/components/shared/CompanyLogo";
 import Pagination from "@/components/shared/Pagination";
 import { JobCardSkeletonGrid } from "@/components/skeletons/PageSkeletons";
 
 export default function JobseekerFindJobsPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [companiesByEmployerId, setCompaniesByEmployerId] = useState<
+    Record<string, Company>
+  >({});
   const [savedJobIds, setSavedJobIds] = useState<string[]>([]);
   const [appliedJobIds, setAppliedJobIds] = useState<string[]>([]);
   const [savingJobId, setSavingJobId] = useState<string | null>(null);
@@ -48,11 +55,13 @@ export default function JobseekerFindJobsPage() {
 
   useEffect(() => {
     const fetchMeta = async () => {
-      const [categoriesRes, savedRes, appsRes] = await Promise.allSettled([
-        getCategories(),
-        getSavedJobs(),
-        getMyApplications(),
-      ]);
+      const [categoriesRes, savedRes, appsRes, companiesRes] =
+        await Promise.allSettled([
+          getCategories(),
+          getSavedJobs(),
+          getMyApplications(),
+          getCompanies(),
+        ]);
 
       if (categoriesRes.status === "fulfilled") {
         setCategories(categoriesRes.value.categories ?? []);
@@ -66,6 +75,15 @@ export default function JobseekerFindJobsPage() {
         setAppliedJobIds(
           (appsRes.value.applications ?? []).map((app) => app.jobId),
         );
+      }
+      if (companiesRes.status === "fulfilled") {
+        const map: Record<string, Company> = {};
+        for (const company of companiesRes.value.companies ?? []) {
+          if (company.employerId) {
+            map[company.employerId] = company;
+          }
+        }
+        setCompaniesByEmployerId(map);
       }
     };
 
@@ -322,6 +340,7 @@ export default function JobseekerFindJobsPage() {
             {jobs.map((job) => {
               const isSaved = savedJobIds.includes(job._id);
               const hasApplied = appliedJobIds.includes(job._id);
+              const company = companiesByEmployerId[job.employerId];
 
               return (
                 <article
@@ -353,9 +372,33 @@ export default function JobseekerFindJobsPage() {
                     </button>
                   </div>
 
-                  <h2 className="mt-4 text-lg font-bold text-slate-900">
-                    {job.title}
-                  </h2>
+                  <div className="mt-4 flex items-center gap-3">
+                    <CompanyLogo
+                      src={company?.logo}
+                      name={company?.name ?? job.title}
+                      sizeClass="size-11 shrink-0"
+                      iconSize={20}
+                      className="border-2 border-slate-100 shadow-xs"
+                    />
+                    <div className="min-w-0">
+                      <h2 className="truncate text-lg font-bold text-slate-900">
+                        {job.title}
+                      </h2>
+                      {company ? (
+                        <Link
+                          href={`/companies/${company._id}`}
+                          className="mt-0.5 inline-flex items-center gap-1 truncate text-xs font-semibold text-blue-600 hover:underline"
+                        >
+                          <Building2 size={12} className="shrink-0" />
+                          <span className="truncate">{company.name}</span>
+                        </Link>
+                      ) : (
+                        <p className="mt-0.5 text-xs text-slate-400">
+                          Verified Employer
+                        </p>
+                      )}
+                    </div>
+                  </div>
 
                   <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-500">
                     {job.description}

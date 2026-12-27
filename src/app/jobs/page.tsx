@@ -2,16 +2,19 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, MapPin } from "lucide-react";
+import { Search, MapPin, Building2 } from "lucide-react";
 import { getJobs } from "@/lib/job.service";
+import { getCompanies } from "@/lib/company.service";
 import { useSession } from "@/lib/auth-client";
 import { normalizeRole } from "@/lib/role-routes";
 import type { Job } from "@/types/job.types";
+import type { Company } from "@/types/company.types";
 import Link from "next/link";
 import { getCategories } from "@/lib/category.service";
 import type { Category } from "@/lib/category.service";
 import { Bookmark, BookmarkCheck } from "lucide-react";
 import { saveJob, removeSavedJob, getSavedJobs } from "@/lib/saved-job.service";
+import CompanyLogo from "@/components/shared/CompanyLogo";
 import Pagination from "@/components/shared/Pagination";
 import { JobCardSkeletonGrid } from "@/components/skeletons/PageSkeletons";
 
@@ -38,6 +41,9 @@ function JobsPageContent() {
   const [savedJobIds, setSavedJobIds] = useState<string[]>([]);
   const [savingJobId, setSavingJobId] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [companiesByEmployerId, setCompaniesByEmployerId] = useState<
+    Record<string, Company>
+  >({});
   const [categoryId, setCategoryId] = useState(
     () => searchParams.get("categoryId") ?? "",
   );
@@ -82,16 +88,28 @@ function JobsPageContent() {
     reloadKey,
   ]);
   useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const data = await getCategories();
-        setCategories(data.categories);
-      } catch (error) {
-        console.error("Failed to load categories:", error);
+    const fetchMeta = async () => {
+      const [categoriesRes, companiesRes] = await Promise.allSettled([
+        getCategories(),
+        getCompanies(),
+      ]);
+
+      if (categoriesRes.status === "fulfilled") {
+        setCategories(categoriesRes.value.categories ?? []);
+      }
+
+      if (companiesRes.status === "fulfilled") {
+        const map: Record<string, Company> = {};
+        for (const company of companiesRes.value.companies ?? []) {
+          if (company.employerId) {
+            map[company.employerId] = company;
+          }
+        }
+        setCompaniesByEmployerId(map);
       }
     };
 
-    fetchCategories();
+    fetchMeta();
   }, []);
   const handleResetFilters = () => {
     setSearch("");
@@ -393,7 +411,9 @@ function JobsPageContent() {
           ) : (
             <>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {jobs.map((job) => (
+                {jobs.map((job) => {
+                  const company = companiesByEmployerId[job.employerId];
+                  return (
                   <article
                     key={job._id}
                     className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
@@ -433,9 +453,30 @@ function JobsPageContent() {
                       </div>
                     </div>
 
-                    <h3 className="mt-5 text-xl font-bold text-slate-900 transition group-hover:text-blue-700">
-                      {job.title}
-                    </h3>
+                    <div className="mt-5 flex items-center gap-3">
+                      <CompanyLogo
+                        src={company?.logo}
+                        name={company?.name ?? job.title}
+                        sizeClass="size-11 shrink-0"
+                        iconSize={20}
+                        className="border-2 border-slate-100 shadow-xs"
+                      />
+                      <div className="min-w-0">
+                        <h3 className="truncate text-lg font-bold text-slate-900 transition group-hover:text-blue-700">
+                          {job.title}
+                        </h3>
+                        {company ? (
+                          <p className="mt-0.5 flex items-center gap-1 truncate text-xs font-semibold text-blue-600">
+                            <Building2 size={12} className="shrink-0" />
+                            <span className="truncate">{company.name}</span>
+                          </p>
+                        ) : (
+                          <p className="mt-0.5 text-xs text-slate-400">
+                            Verified Employer
+                          </p>
+                        )}
+                      </div>
+                    </div>
 
                     <p className="mt-3 line-clamp-3 flex-1 text-sm leading-6 text-slate-500">
                       {job.description}
@@ -465,7 +506,8 @@ function JobsPageContent() {
                       View Details
                     </Link>
                   </article>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Pagination */}

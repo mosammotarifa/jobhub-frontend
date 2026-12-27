@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useSession } from "@/lib/auth-client";
+import { authClient, useSession } from "@/lib/auth-client";
 import {
   getDashboardPath,
   normalizeRole,
@@ -23,7 +23,7 @@ export default function RequireRole({
 }: RequireRoleProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { data: session, isPending } = useSession();
+  const { data: session, isPending, refetch } = useSession();
 
   const isAuthenticated = Boolean(session?.user);
   const userRole = isAuthenticated ? normalizeRole(session?.user?.role) : null;
@@ -34,18 +34,51 @@ export default function RequireRole({
   useEffect(() => {
     if (isPending) return;
 
+    let cancelled = false;
+
     if (!isAuthenticated) {
-      const callbackUrl = pathname
-        ? `?callbackUrl=${encodeURIComponent(pathname)}`
-        : "";
-      router.replace(`/sign-in${callbackUrl}`);
-      return;
+      authClient
+        .getSession()
+        .then(async (res) => {
+          if (cancelled) return;
+          if (res?.data?.user) {
+            await refetch();
+            return;
+          }
+          const callbackUrl = pathname
+            ? `?callbackUrl=${encodeURIComponent(pathname)}`
+            : "";
+          router.replace(`/sign-in${callbackUrl}`);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          const callbackUrl = pathname
+            ? `?callbackUrl=${encodeURIComponent(pathname)}`
+            : "";
+          router.replace(`/sign-in${callbackUrl}`);
+        });
+
+      return () => {
+        cancelled = true;
+      };
     }
 
     if (allowedRoles && userRole && !allowedRoles.includes(userRole)) {
       router.replace(getDashboardPath(userRole));
     }
-  }, [isPending, isAuthenticated, allowedRoles, userRole, pathname, router]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    isPending,
+    isAuthenticated,
+    allowedRoles,
+    userRole,
+    pathname,
+    router,
+    refetch,
+  ]);
 
   if (isPending || !isAuthorized) {
     return <>{fallback ?? <DashboardOverviewSkeleton />}</>;

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   UserRound,
   LayoutDashboard,
@@ -29,14 +28,12 @@ const ProfileDropdown = ({
   role,
 }: ProfileDropdownProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const router = useRouter();
   const handleSignOut = async () => {
     clearPendingSocialAuth();
     await authClient.signOut();
     setIsOpen(false);
     showToast("Signed out successfully. See you soon!", "success");
-    router.push("/sign-in");
-    router.refresh();
+    window.location.assign("/sign-in");
   };
 
   return (
@@ -88,6 +85,7 @@ const ProfileDropdown = ({
           <div className="space-y-1 py-2">
             <Link
               href="/profile"
+              prefetch={false}
               onClick={() => setIsOpen(false)}
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
             >
@@ -97,6 +95,7 @@ const ProfileDropdown = ({
 
             <Link
               href={getDashboardPath(role)}
+              prefetch={false}
               onClick={() => setIsOpen(false)}
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
             >

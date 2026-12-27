@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Menu, X, BriefcaseBusiness } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import ProfileDropdown from "../profile/ProfileDropdown";
+import ThemeToggle from "./ThemeToggle";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -31,7 +32,9 @@ const Navbar = () => {
         </Link>
 
         {/* Desktop Actions */}
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-3 md:flex">
+          <ThemeToggle />
+
           {isPending ? (
             <div className="h-10 w-28 animate-pulse rounded-lg bg-gray-100" />
           ) : session?.user ? (
@@ -61,16 +64,19 @@ const Navbar = () => {
           )}
         </div>
 
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isOpen}
-          className="rounded-lg p-2 text-gray-700 transition hover:bg-gray-100 md:hidden"
-        >
-          {isOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        {/* Mobile Controls */}
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            className="rounded-lg p-2 text-gray-700 transition hover:bg-gray-100"
+          >
+            {isOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile Menu */}
